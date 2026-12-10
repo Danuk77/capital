@@ -8,6 +8,7 @@ type Config struct {
 	DBName     string `env:"POSTGRES_DB,required,notEmpty"`
 	DBHost     string `env:"POSTGRES_HOST"`
 	DBPort     int    `env:"POSTGRES_PORT"`
+	APIPort    int    `env:"API_PORT,required,notEmpty"`
 }
 
 func Load() (*Config, error) {

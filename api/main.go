@@ -1,11 +1,14 @@
 package main
 
 import (
+	"fmt"
 	"log"
+	"net/http"
 
-	"Capital/config"
-	"Capital/database"
+	"capital/config"
+	"capital/database"
 
+	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 )
 
@@ -23,4 +26,16 @@ func main() {
 	}
 
 	_ = db
+
+	router := gin.Default()
+	router.GET("/", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{
+			"message": "Hello",
+		})
+	})
+	err = router.Run(fmt.Sprintf(":%d", cfg.APIPort))
+
+	if err != nil {
+		log.Fatal(err)
+	}
 }

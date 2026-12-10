@@ -8,9 +8,9 @@ package main
 import (
 	"log"
 
-	"Capital/config"
-	"Capital/database"
-	"Capital/models"
+	"capital/config"
+	"capital/database"
+	"capital/models"
 
 	"github.com/joho/godotenv"
 )

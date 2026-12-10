@@ -3,7 +3,7 @@ package database
 import (
 	"fmt"
 
-	"Capital/config"
+	"capital/config"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
