@@ -15,7 +15,8 @@ type IncomeType struct {
 
 type Income struct {
 	gorm.Model
-	AmountPence  int64 `gorm:"not null;check:amount_pence > 0"`
+	Source       string `gorm:"not null;check:source_not_empty,trim(source) <> ''"`
+	AmountPence  int64  `gorm:"not null;check:amount_pence > 0"`
 	Description  string
 	IncomeTypeID uint `gorm:"not null"`
 	IncomeType   IncomeType
