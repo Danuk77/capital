@@ -1,10 +1,12 @@
 package main
 
-import "github.com/joho/godotenv"
-import "fmt"
-import "log"
-
 import (
+	"fmt"
+	"log"
+
+	"Capital/models"
+
+	"github.com/joho/godotenv"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
@@ -24,8 +26,14 @@ func main() {
 		config.DBPassword,
 		config.DBName,
 		config.DBPort)
+
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
-	_ = db
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	err = db.AutoMigrate(&models.ExpenseType{}, &models.Expense{}, &models.IncomeType{}, &models.Income{})
 
 	if err != nil {
 		log.Fatal(err)
