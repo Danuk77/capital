@@ -10,7 +10,7 @@ import (
 
 	"capital/config"
 	"capital/database"
-	"capital/models"
+	"capital/database/models"
 
 	"github.com/joho/godotenv"
 )

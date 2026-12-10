@@ -3,10 +3,10 @@ package main
 import (
 	"fmt"
 	"log"
-	"net/http"
 
 	"capital/config"
 	"capital/database"
+	"capital/services"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
@@ -25,14 +25,9 @@ func main() {
 		log.Fatal(err)
 	}
 
-	_ = db
-
 	router := gin.Default()
-	router.GET("/", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{
-			"message": "Hello",
-		})
-	})
+	services.CreateTransactionServiceRoutes(router, db)
+
 	err = router.Run(fmt.Sprintf(":%d", cfg.APIPort))
 
 	if err != nil {
