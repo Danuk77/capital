@@ -141,4 +141,28 @@ func CreateTransactionServiceRoutes(router *gin.Engine, db *gorm.DB) {
 
 		c.JSON(http.StatusCreated, toTagResponse(tag))
 	})
+
+	router.DELETE("/transaction", func(c *gin.Context) {
+		var params deleteTransactionsRequestParams
+		if err := c.ShouldBindQuery(&params); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		rowsAffected, err := database.RemoveTransaction(params.TransactionID, db)
+
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error": "Internal server error",
+			})
+		}
+
+		if rowsAffected == 0 {
+			c.JSON(http.StatusNotFound, gin.H{
+				"error": "No transaction with the specified id exists",
+			})
+		}
+
+		c.Status(http.StatusNoContent)
+	})
 }

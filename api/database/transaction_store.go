@@ -50,3 +50,12 @@ func GetTags(db *gorm.DB) ([]models.Tag, error) {
 	err := db.Model(&models.Tag{}).Find(&tags).Error
 	return tags, err
 }
+
+func RemoveTransaction(transactionId uint, db *gorm.DB) (int64, error) {
+	result := db.Delete(&models.Transaction{}, transactionId)
+
+	err := result.Error
+	rowsAffected := result.RowsAffected
+
+	return rowsAffected, err
+}

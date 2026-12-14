@@ -38,6 +38,10 @@ type listTransactionsRequestParams struct {
 	EndDate   time.Time `form:"end_date"   time_format:"2006-01-02" binding:"omitempty,gtefield=StartDate"`
 }
 
+type deleteTransactionsRequestParams struct {
+	TransactionID uint `form:"transaction_id"`
+}
+
 type createTagRequest struct {
 	Name string `json:"name" binding:"required,max=50"`
 }
