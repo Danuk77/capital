@@ -30,10 +30,8 @@ func main() {
 	}
 
 	err = db.AutoMigrate(
-		&models.ExpenseType{},
-		&models.Expense{},
-		&models.IncomeType{},
-		&models.Income{},
+		&models.Transaction{},
+		&models.Tag{},
 	)
 	if err != nil {
 		log.Fatal(err)

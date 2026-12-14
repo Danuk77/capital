@@ -6,7 +6,7 @@ import (
 
 	"capital/config"
 	"capital/database"
-	"capital/services"
+	"capital/handlers"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
@@ -25,8 +25,10 @@ func main() {
 		log.Fatal(err)
 	}
 
+	_ = db
+
 	router := gin.Default()
-	services.CreateTransactionServiceRoutes(router, db)
+	handlers.CreateTransactionServiceRoutes(router, db)
 
 	err = router.Run(fmt.Sprintf(":%d", cfg.APIPort))
 
