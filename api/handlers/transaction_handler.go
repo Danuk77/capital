@@ -186,4 +186,38 @@ func CreateTransactionServiceRoutes(router *gin.Engine, db *gorm.DB) {
 
 		c.JSON(http.StatusCreated, toTagResponse(tag))
 	})
+
+	router.PATCH("/tags/:id", func(c *gin.Context) {
+		var params patchTagURIParams
+		if err := c.ShouldBindUri(&params); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid tag id"})
+			return
+		}
+		var request patchTagRequest
+		if err := c.ShouldBindJSON(&request); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		tag, err := request.toTag(params.ID)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		if err := database.UpdateTag(tag, db); err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				c.JSON(http.StatusNotFound, gin.H{"error": "tag not found"})
+				return
+			}
+			if errors.Is(err, gorm.ErrDuplicatedKey) {
+				c.JSON(http.StatusConflict, gin.H{"error": "tag already exists"})
+				return
+			}
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+			return
+		}
+
+		c.JSON(http.StatusOK, toTagResponse(tag))
+	})
 }

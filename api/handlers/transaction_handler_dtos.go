@@ -55,6 +55,14 @@ type createTagRequest struct {
 	Name string `json:"name" binding:"required,max=50"`
 }
 
+type patchTagURIParams struct {
+	ID uint `uri:"id" binding:"required,gt=0"`
+}
+
+type patchTagRequest struct {
+	Name string `json:"name" binding:"required,max=50"`
+}
+
 func (r *createTransactionRequest) toTransaction(tags []*models.Tag) (models.Transaction, error) {
 	counterParty := strings.TrimSpace(r.CounterParty)
 	if counterParty == "" {
@@ -101,6 +109,17 @@ func (r *patchTransactionRequest) applyTo(transaction *models.Transaction) error
 	}
 
 	return nil
+}
+
+func (r *patchTagRequest) toTag(tagID uint) (*models.Tag, error) {
+	name := strings.TrimSpace(r.Name)
+	if name == "" {
+		return nil, errors.New("tag name cannot be empty")
+	}
+
+	tag := &models.Tag{Name: name}
+	tag.ID = tagID
+	return tag, nil
 }
 
 func (r *createTagRequest) toTag() (*models.Tag, error) {

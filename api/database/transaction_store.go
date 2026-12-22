@@ -55,6 +55,12 @@ func AddTag(tag *models.Tag, db *gorm.DB) error {
 	return db.Create(tag).Error
 }
 
+func GetTagByID(tagID uint, db *gorm.DB) (models.Tag, error) {
+	var tag models.Tag
+	err := db.First(&tag, tagID).Error
+	return tag, err
+}
+
 func GetTags(db *gorm.DB) ([]models.Tag, error) {
 	var tags []models.Tag
 	err := db.Model(&models.Tag{}).Find(&tags).Error
@@ -83,4 +89,17 @@ func UpdateTransaction(updatedTransactionValues *models.Transaction, db *gorm.DB
 
 		return tx.Model(updatedTransactionValues).Association("Tags").Replace(updatedTransactionValues.Tags)
 	})
+}
+
+func UpdateTag(updatedTag *models.Tag, db *gorm.DB) error {
+	result := db.Model(updatedTag).Updates(updatedTag)
+	if result.Error != nil {
+		return result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return nil
 }
