@@ -38,16 +38,12 @@ type listTransactionsRequestParams struct {
 	EndDate   time.Time `form:"end_date"   time_format:"2006-01-02" binding:"omitempty,gtefield=StartDate"`
 }
 
-type deleteTransactionsRequestParams struct {
-	TransactionID uint `form:"transaction_id"`
+type deleteTransactionURIParams struct {
+	ID uint `uri:"id" binding:"required,gt=0"`
 }
 
 type createTagRequest struct {
 	Name string `json:"name" binding:"required,max=50"`
-}
-
-type listTagsResponse struct {
-	Items []tagResponse `json:"items"`
 }
 
 func (r *createTransactionRequest) toTransaction(tags []*models.Tag) (models.Transaction, error) {
@@ -101,13 +97,11 @@ func toTagResponse(tag *models.Tag) tagResponse {
 	}
 }
 
-func toListTagsResponse(tags []models.Tag) listTagsResponse {
-	parsedTags := make([]tagResponse, 0, len(tags))
-	for _, tagToParse := range tags {
-		parsedTags = append(parsedTags, toTagResponse(&tagToParse))
+func toTagResponses(tags []models.Tag) []tagResponse {
+	responses := make([]tagResponse, 0, len(tags))
+	for i := range tags {
+		responses = append(responses, toTagResponse(&tags[i]))
 	}
 
-	return listTagsResponse{
-		Items: parsedTags,
-	}
+	return responses
 }

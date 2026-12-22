@@ -20,5 +20,7 @@ func Connect(cfg *config.Config) (*gorm.DB, error) {
 		cfg.DBPort,
 	)
 
-	return gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	return gorm.Open(postgres.Open(dsn), &gorm.Config{
+		TranslateError: true,
+	})
 }

@@ -2,17 +2,19 @@ package database
 
 import (
 	"capital/database/models"
-	//"log/slog"
 	"time"
 
 	"gorm.io/gorm"
 )
 
-func GetTagByID(tagId uint, db *gorm.DB) (models.Tag, error) {
-	var tag models.Tag
-	err := db.Model(&models.Tag{}).Where("id=?", tagId).First(&tag).Error
+func GetTagsByIDs(tagIDs []uint, db *gorm.DB) ([]*models.Tag, error) {
+	var tags []*models.Tag
+	if len(tagIDs) == 0 {
+		return tags, nil
+	}
 
-	return tag, err
+	err := db.Model(&models.Tag{}).Where("id IN ?", tagIDs).Find(&tags).Error
+	return tags, err
 }
 
 func GetTransactions(db *gorm.DB, tagIDs []uint, startDate time.Time, endDate time.Time) ([]models.Transaction, error) {

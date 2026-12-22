@@ -25,8 +25,6 @@ func main() {
 		log.Fatal(err)
 	}
 
-	_ = db
-
 	router := gin.Default()
 	handlers.CreateTransactionServiceRoutes(router, db)
 

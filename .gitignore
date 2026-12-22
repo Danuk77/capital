@@ -1,2 +1,4 @@
 .env
 backups/
+api/tmp/
+api/build-errors.log
