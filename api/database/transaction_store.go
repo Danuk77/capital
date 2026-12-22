@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 func GetTagsByIDs(tagIDs []uint, db *gorm.DB) ([]*models.Tag, error) {
@@ -43,6 +44,13 @@ func AddTransaction(transaction *models.Transaction, db *gorm.DB) error {
 	return db.Omit("Tags.*").Create(transaction).Error
 }
 
+func GetTransactionByID(transactionID uint, db *gorm.DB) (models.Transaction, error) {
+	var transaction models.Transaction
+	err := db.Preload("Tags").First(&transaction, transactionID).Error
+
+	return transaction, err
+}
+
 func AddTag(tag *models.Tag, db *gorm.DB) error {
 	return db.Create(tag).Error
 }
@@ -53,11 +61,26 @@ func GetTags(db *gorm.DB) ([]models.Tag, error) {
 	return tags, err
 }
 
-func RemoveTransaction(transactionId uint, db *gorm.DB) (int64, error) {
-	result := db.Delete(&models.Transaction{}, transactionId)
+func RemoveTransaction(transactionID uint, db *gorm.DB) (int64, error) {
+	result := db.Delete(&models.Transaction{}, transactionID)
 
 	err := result.Error
 	rowsAffected := result.RowsAffected
 
 	return rowsAffected, err
+}
+
+func UpdateTransaction(updatedTransactionValues *models.Transaction, db *gorm.DB) error {
+	return db.Transaction(func(tx *gorm.DB) error {
+		result := tx.Model(updatedTransactionValues).Select("*").Omit("ID", "CreatedAt", "DeletedAt", clause.Associations).Updates(updatedTransactionValues)
+		if result.Error != nil {
+			return result.Error
+		}
+
+		if result.RowsAffected == 0 {
+			return gorm.ErrRecordNotFound
+		}
+
+		return tx.Model(updatedTransactionValues).Association("Tags").Replace(updatedTransactionValues.Tags)
+	})
 }

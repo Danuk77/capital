@@ -32,13 +32,22 @@ type createTransactionRequest struct {
 	TagIDs       []uint    `json:"tag_ids"       binding:"max=20,dive,gt=0"`
 }
 
+type patchTransactionRequest struct {
+	Kind         *string    `json:"kind"          binding:"omitnil,oneof=expense income"`
+	CounterParty *string    `json:"counter_party" binding:"omitnil,max=200"`
+	AmountPence  *int64     `json:"amount_pence"  binding:"omitnil,gt=0"`
+	Description  *string    `json:"description"   binding:"omitnil,max=1000"`
+	Date         *time.Time `json:"date"`
+	TagIDs       *[]uint    `json:"tag_ids"       binding:"omitnil,max=20,dive,gt=0"`
+}
+
 type listTransactionsRequestParams struct {
 	TagIDs    []uint    `form:"tag_ids"    binding:"omitempty,max=20,dive,gt=0"`
 	StartDate time.Time `form:"start_date" time_format:"2006-01-02" binding:"omitempty"`
 	EndDate   time.Time `form:"end_date"   time_format:"2006-01-02" binding:"omitempty,gtefield=StartDate"`
 }
 
-type deleteTransactionURIParams struct {
+type transactionURIParams struct {
 	ID uint `uri:"id" binding:"required,gt=0"`
 }
 
@@ -60,6 +69,38 @@ func (r *createTransactionRequest) toTransaction(tags []*models.Tag) (models.Tra
 		Date:         r.Date,
 		Tags:         tags,
 	}, nil
+}
+
+func (r *patchTransactionRequest) applyTo(transaction *models.Transaction) error {
+	if r.Kind == nil && r.CounterParty == nil && r.AmountPence == nil &&
+		r.Description == nil && r.Date == nil && r.TagIDs == nil {
+		return errors.New("no fields to update")
+	}
+
+	if r.Kind != nil {
+		transaction.Kind = *r.Kind
+	}
+	if r.CounterParty != nil {
+		counterParty := strings.TrimSpace(*r.CounterParty)
+		if counterParty == "" {
+			return errors.New("counter party cannot be empty")
+		}
+		transaction.CounterParty = counterParty
+	}
+	if r.AmountPence != nil {
+		transaction.AmountPence = *r.AmountPence
+	}
+	if r.Description != nil {
+		transaction.Description = *r.Description
+	}
+	if r.Date != nil {
+		if r.Date.IsZero() {
+			return errors.New("date cannot be empty")
+		}
+		transaction.Date = *r.Date
+	}
+
+	return nil
 }
 
 func (r *createTagRequest) toTag() (*models.Tag, error) {

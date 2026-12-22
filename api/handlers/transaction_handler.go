@@ -74,8 +74,64 @@ func CreateTransactionServiceRoutes(router *gin.Engine, db *gorm.DB) {
 		c.JSON(http.StatusCreated, toTransactionResponse(&transaction))
 	})
 
+	router.PATCH("/transactions/:id", func(c *gin.Context) {
+		var params transactionURIParams
+		if err := c.ShouldBindUri(&params); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid transaction id"})
+			return
+		}
+
+		var request patchTransactionRequest
+		if err := c.ShouldBindJSON(&request); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		transaction, err := database.GetTransactionByID(params.ID, db)
+		if err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				c.JSON(http.StatusNotFound, gin.H{"error": "transaction not found"})
+				return
+			}
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+			return
+		}
+
+		if err := request.applyTo(&transaction); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		if request.TagIDs != nil {
+			tagIDs := slices.Compact(slices.Sorted(slices.Values(*request.TagIDs)))
+
+			tags, err := database.GetTagsByIDs(tagIDs, db)
+			if err != nil {
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+				return
+			}
+			if len(tags) != len(tagIDs) {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "one or more tags do not exist"})
+				return
+			}
+
+			transaction.Tags = tags
+		}
+
+		if err := database.UpdateTransaction(&transaction, db); err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				c.JSON(http.StatusNotFound, gin.H{"error": "transaction not found"})
+				return
+			}
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "could not update transaction"})
+			return
+		}
+
+		c.JSON(http.StatusOK, toTransactionResponse(&transaction))
+	})
+
 	router.DELETE("/transactions/:id", func(c *gin.Context) {
-		var params deleteTransactionURIParams
+		var params transactionURIParams
 		if err := c.ShouldBindUri(&params); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid transaction id"})
 			return
