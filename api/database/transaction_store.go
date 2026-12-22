@@ -68,7 +68,8 @@ func GetTags(db *gorm.DB) ([]models.Tag, error) {
 }
 
 func RemoveTransaction(transactionID uint, db *gorm.DB) (int64, error) {
-	result := db.Delete(&models.Transaction{}, transactionID)
+	// Selecting Tags also deletes the transaction's rows in the join table.
+	result := db.Select("Tags").Delete(&models.Transaction{Model: gorm.Model{ID: transactionID}})
 
 	err := result.Error
 	rowsAffected := result.RowsAffected
@@ -93,6 +94,20 @@ func UpdateTransaction(updatedTransactionValues *models.Transaction, db *gorm.DB
 
 func UpdateTag(updatedTag *models.Tag, db *gorm.DB) error {
 	result := db.Model(updatedTag).Updates(updatedTag)
+	if result.Error != nil {
+		return result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return nil
+}
+
+func DeleteTag(tag *models.Tag, db *gorm.DB) error {
+	result := db.Select("Transactions").Delete(tag)
+
 	if result.Error != nil {
 		return result.Error
 	}

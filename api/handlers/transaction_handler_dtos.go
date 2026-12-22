@@ -63,6 +63,10 @@ type patchTagRequest struct {
 	Name string `json:"name" binding:"required,max=50"`
 }
 
+type deleteTagURIParams struct {
+	ID uint `uri:"id" binding:"required,gt=0"`
+}
+
 func (r *createTransactionRequest) toTransaction(tags []*models.Tag) (models.Transaction, error) {
 	counterParty := strings.TrimSpace(r.CounterParty)
 	if counterParty == "" {

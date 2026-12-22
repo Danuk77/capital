@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"capital/database"
+	"capital/database/models"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -219,5 +220,25 @@ func CreateTransactionServiceRoutes(router *gin.Engine, db *gorm.DB) {
 		}
 
 		c.JSON(http.StatusOK, toTagResponse(tag))
+	})
+
+	router.DELETE("/tags/:id", func(c *gin.Context) {
+		var params deleteTagURIParams
+		if err := c.ShouldBindUri(&params); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid tag id"})
+			return
+		}
+
+		err := database.DeleteTag(&models.Tag{Model: gorm.Model{ID: params.ID}}, db)
+		if err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				c.JSON(http.StatusNotFound, gin.H{"error": "tag not found"})
+				return
+			}
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+			return
+		}
+
+		c.Status(http.StatusNoContent)
 	})
 }
